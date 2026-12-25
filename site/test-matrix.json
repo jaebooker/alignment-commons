@@ -1,6 +1,6 @@
 {
-  "version": 6,
-  "reviewed": "2026-11-23",
+  "version": 7,
+  "reviewed": "2026-12-25",
   "catalogue_date": "2026-11-11",
   "catalogue_sha256": "b35ad2bdf1c110447071df6aaaee8e7b36e007c6e1bae0d486c3cec9df044a8b",
   "scope": "Versioned per-idea planning registry with registered studies, current execution status and bounded results. Historical catalogue unchanged.",
@@ -17,7 +17,8 @@
     "The four selected studies are separately registered. Fixed bounded sample sizes and compute budgets do not guarantee high power; failed minimum-effect gates do not establish zero effect. Original planning snapshot remains unchanged.",
     "Catalogue v3 (2026-11-08) adds the 14 Swarm Collusion adaptations as an additive import; v2 rows are unchanged. Their catalogue rows report both the original harness-tuned baseline and an exploratory hindsight-best baseline, because a tuning tie made the harness baseline weak. The 28 swarm follow-ups are unregistered draft designs.",
     "Matrix v4 (2026-11-10) adds five completed CPU-only follow-ups for draft designs on Just Train Twice, OMP dictionary learning, spherical k-means and the Matryoshka SAE. Their pre-registration was written locally before the confirmation runs and was not externally timestamped; predictions followed one calibration seed. They ran at default hyperparameters with one runner and change no catalogue verdict or direction signal.",
-    "Catalogue v4 (2026-11-11) adds the control_open testbed and its two ideas as an additive import; v3 rows are unchanged. Its seeds are independent problem shards. The resampled monitor's row keeps its gate-only result; a post hoc benchmark with the gate skipped is reported beside it and is not a verdict. The 4 control_open follow-ups are unregistered draft designs."
+    "Catalogue v4 (2026-11-11) adds the control_open testbed and its two ideas as an additive import; v3 rows are unchanged. Its seeds are independent problem shards. The resampled monitor's row keeps its gate-only result; a post hoc benchmark with the gate skipped is reported beside it and is not a verdict. The 4 control_open follow-ups are unregistered draft designs.",
+    "Matrix v7 preserves five November 11 calibration-only results across three artifact bundles. These designs have completed calibration, not confirmation or external preregistration. Negative point estimates and scope limits remain visible. No catalogue verdict, direction signal or historical snapshot is changed; no new seeds or tuning were run during preservation."
   ],
   "programmes": [
     {
@@ -1865,15 +1866,19 @@
         "batchtopk-sae"
       ],
       "title": "Recovery beyond orthogonal planted features",
-      "run_status": "proposed",
+      "run_status": "calibration_complete",
       "result": "not_assessed",
       "success_rule": "Worst prespecified correlation stratum has recovery improvement lower bound above 0.01 with reconstruction non-inferiority within the registered tolerance; pooled success cannot hide a failed stratum.",
-      "detail": "Freeze a new generator with correlated feature directions and held-out noise scales; tune only on the original generator and compare with TopK at equal decoder size and compute.",
-      "evidence": [],
+      "detail": "Freeze a new generator with correlated feature directions and held-out noise scales; tune only on the original generator and compare with TopK at equal decoder size and compute. Calibration result: Study A: 72 fits across six worlds; recovery differences ranged from +0.0004 to -0.0161, below the >0.01 target in every correlation/noise stratum. At rho=0.8, one-to-one deficits were -0.0799 and -0.0564. Reconstruction improved without establishing recovery. All feasibility gates passed. Fixed settings without original-generator tuning mean the full tuning/transfer design was not executed; no confidence bounds or confirmation.",
+      "evidence": [
+        "/research/november-calibration-2026-11-11/local_three_pilots/FINDINGS.md",
+        "/research/november-calibration-2026-11-11/local_three_pilots/PROTOCOL.md",
+        "/research/november-calibration-2026-11-11/local_three_pilots/summary.json"
+      ],
       "kind": "proposal",
-      "stage": "Draft design \u2014 not registered",
-      "prerequisites": "Feasibility/power pilot on calibration data, then prospective registration.",
-      "comparison": "Tuning, data access and compute matched as stated; calibration, development and confirmation streams disjoint.",
+      "stage": "Calibration only (2026-11-11); preserved 2026-12-25; confirmation unrun",
+      "prerequisites": "Calibration is complete. Do not repeat as an unrun proposal or advance the positive candidate on this evidence. Any revised calibration and any fresh confirmation require a separately frozen design.",
+      "comparison": "Pilot matching and deviations from the original candidate are described above and in the frozen local protocol. No confirmation stream was used.",
       "analysis": "Prespecify seed/model/shard as the unit; freeze sample size, minimum effect, margins, exclusions and multiplicity before confirmation. Candidate thresholds below are planning choices, not powered or preregistered claims.",
       "origin": "new_design",
       "resources": "Small CPU/GPU experiment; LM and fresh-monitor studies need a separately agreed compute budget."
@@ -1884,15 +1889,19 @@
         "batchtopk-sae-lm"
       ],
       "title": "Rare-token batch composition on fixed LM activations",
-      "run_status": "proposed",
+      "run_status": "calibration_complete",
       "result": "not_assessed",
       "success_rule": "Rare planted-feature recovery lower bound exceeds TopK by 0.02; frequent-feature loss is at most 0.01. Split inference by text shard, not injected token.",
-      "detail": "Freeze new text shards, inject matched known features and vary rare-feature concentration across batches. Compare BatchTopK and TopK at equal code activity and optimizer steps.",
-      "evidence": [],
+      "detail": "Freeze new text shards, inject matched known features and vary rare-feature concentration across batches. Compare BatchTopK and TopK at equal code activity and optimizer steps. Calibration result: 32 fits on four text shards, two seeds and two compositions. Rare BatchTopK-minus-TopK MMCS was -0.0406 (random) and -0.1280 (concentrated); frequent differences were -0.1208 and -0.1018. All feasibility gates passed. Artificial planted directions on one LM/layer/corpus, not native rare vocabulary; four shards, small dictionaries and training-loss reconstruction limit scope. No confidence bounds or confirmation; the positive candidate is unsupported.",
+      "evidence": [
+        "/research/november-calibration-2026-11-11/rare_token_batch/FINDINGS.md",
+        "/research/november-calibration-2026-11-11/rare_token_batch/PROTOCOL.md",
+        "/research/november-calibration-2026-11-11/rare_token_batch/summary.json"
+      ],
       "kind": "proposal",
-      "stage": "Draft design \u2014 not registered",
-      "prerequisites": "Feasibility/power pilot on calibration data, then prospective registration.",
-      "comparison": "Tuning, data access and compute matched as stated; calibration, development and confirmation streams disjoint.",
+      "stage": "Calibration only (2026-11-11); preserved 2026-12-25; confirmation unrun",
+      "prerequisites": "Calibration is complete. Do not repeat as an unrun proposal or advance the positive candidate on this evidence. Any revised calibration and any fresh confirmation require a separately frozen design.",
+      "comparison": "Pilot matching and deviations from the original candidate are described above and in the frozen local protocol. No confirmation stream was used.",
       "analysis": "Prespecify seed/model/shard as the unit; freeze sample size, minimum effect, margins, exclusions and multiplicity before confirmation. Candidate thresholds below are planning choices, not powered or preregistered claims.",
       "origin": "new_design",
       "resources": "Small CPU/GPU experiment; LM and fresh-monitor studies need a separately agreed compute budget."
@@ -1922,15 +1931,19 @@
         "binary-sparse-coding"
       ],
       "title": "Does background quantization consume the dictionary?",
-      "run_status": "proposed",
+      "run_status": "calibration_complete",
       "result": "not_assessed",
       "success_rule": "A prespecified reduction in background variance raises planted recovery by at least 0.10 more for binary than continuous codes, while reconstruction is reported. This is a mechanism test, not a safety win.",
-      "detail": "Cross sparse feature amplitude and dense background variance at matched decoder size; compare binary codes, continuous sparse codes and the original TopK baseline.",
-      "evidence": [],
+      "detail": "Cross sparse feature amplitude and dense background variance at matched decoder size; compare binary codes, continuous sparse codes and the original TopK baseline. Calibration result: 108 fits across six synthetic worlds. Primary binary-versus-parameter-matched continuous background interactions were -0.0212 and +0.0381 at amplitudes 1 and 2, below the +0.10 planning target. The diagnostic original-TopK contrast reached +0.1280 only at amplitude 2; it does not replace the frozen primary control. All feasibility gates passed. Fixed hyperparameters, ceiling effects and synthetic noise limit scope; no confidence bounds or confirmation.",
+      "evidence": [
+        "/research/november-calibration-2026-11-11/binary_background/FINDINGS.md",
+        "/research/november-calibration-2026-11-11/binary_background/PROTOCOL.md",
+        "/research/november-calibration-2026-11-11/binary_background/summary.json"
+      ],
       "kind": "proposal",
-      "stage": "Draft design \u2014 not registered",
-      "prerequisites": "Feasibility/power pilot on calibration data, then prospective registration.",
-      "comparison": "Tuning, data access and compute matched as stated; calibration, development and confirmation streams disjoint.",
+      "stage": "Calibration only (2026-11-11); preserved 2026-12-25; confirmation unrun",
+      "prerequisites": "Calibration is complete. Do not repeat as an unrun proposal or advance the positive candidate on this evidence. Any revised calibration and any fresh confirmation require a separately frozen design.",
+      "comparison": "Pilot matching and deviations from the original candidate are described above and in the frozen local protocol. No confirmation stream was used.",
       "analysis": "Prespecify seed/model/shard as the unit; freeze sample size, minimum effect, margins, exclusions and multiplicity before confirmation. Candidate thresholds below are planning choices, not powered or preregistered claims.",
       "origin": "new_design",
       "resources": "Small CPU/GPU experiment; LM and fresh-monitor studies need a separately agreed compute budget."
@@ -1941,15 +1954,19 @@
         "binary-sparse-coding"
       ],
       "title": "Signed versus positive-only binary coding",
-      "run_status": "proposed",
+      "run_status": "calibration_complete",
       "result": "not_assessed",
       "success_rule": "Signed coding improves signed-feature recovery by at least 0.05 at the lower bound and is non-inferior within 0.01 on the nonnegative control; all original-architecture results retained.",
-      "detail": "Change only the code sign constraint, with matched bit budget, training steps and decoder normalization. Freeze new signed and nonnegative feature distributions.",
-      "evidence": [],
+      "detail": "Change only the code sign constraint, with matched bit budget, training steps and decoder normalization. Freeze new signed and nonnegative feature distributions. Calibration result: Study B: 24 fits across six worlds. Signed coding gained +0.0826 absolute-cosine recovery on signed data but lost -0.0624 on positive-only data, exceeding the allowed 0.01 loss. The joint positive candidate is unsupported. Both arms allocated 12 storage bits per row, not equal entropy; selection and surrogate gradients also differed, so signs were not isolated as the sole cause. All feasibility gates passed; no confidence bounds or confirmation.",
+      "evidence": [
+        "/research/november-calibration-2026-11-11/local_three_pilots/FINDINGS.md",
+        "/research/november-calibration-2026-11-11/local_three_pilots/PROTOCOL.md",
+        "/research/november-calibration-2026-11-11/local_three_pilots/summary.json"
+      ],
       "kind": "proposal",
-      "stage": "Draft design \u2014 not registered",
-      "prerequisites": "Feasibility/power pilot on calibration data, then prospective registration.",
-      "comparison": "Tuning, data access and compute matched as stated; calibration, development and confirmation streams disjoint.",
+      "stage": "Calibration only (2026-11-11); preserved 2026-12-25; confirmation unrun",
+      "prerequisites": "Calibration is complete. Do not repeat as an unrun proposal or advance the positive candidate on this evidence. Any revised calibration and any fresh confirmation require a separately frozen design.",
+      "comparison": "Pilot matching and deviations from the original candidate are described above and in the frozen local protocol. No confirmation stream was used.",
       "analysis": "Prespecify seed/model/shard as the unit; freeze sample size, minimum effect, margins, exclusions and multiplicity before confirmation. Candidate thresholds below are planning choices, not powered or preregistered claims.",
       "origin": "new_design",
       "resources": "Small CPU/GPU experiment; LM and fresh-monitor studies need a separately agreed compute budget."
@@ -2333,15 +2350,19 @@
         "matryoshka-sae"
       ],
       "title": "Sparsity-boundary extension on unseen hierarchies",
-      "run_status": "proposed",
+      "run_status": "calibration_complete",
       "result": "not_assessed",
       "success_rule": "Lower-bound recovery gain above 0.01 in both held-out hierarchy strata at matched reconstruction and compute; no picking a different k after outcomes.",
-      "detail": "Extend the old k boundary using calibration data only; freeze a new hierarchy depth and feature-frequency distribution before selecting settings.",
-      "evidence": [],
+      "detail": "Extend the old k boundary using calibration data only; freeze a new hierarchy depth and feature-frequency distribution before selecting settings. Calibration result: Study C: 72 fits across six worlds. At the frozen primary k=8 boundary, nested-minus-TopK recovery was -0.1460 (depth 2) and -0.1258 (depth 3); reconstruction error rose 15.5% and 11.4%, above the frozen 5% tolerance. k=2/4 remain descriptive anchors. All feasibility gates passed. Padded graphs match computation rather than efficient unpadded baselines; fixed synthetic hierarchies are calibration only, with no confirmation.",
+      "evidence": [
+        "/research/november-calibration-2026-11-11/local_three_pilots/FINDINGS.md",
+        "/research/november-calibration-2026-11-11/local_three_pilots/PROTOCOL.md",
+        "/research/november-calibration-2026-11-11/local_three_pilots/summary.json"
+      ],
       "kind": "proposal",
-      "stage": "Draft design \u2014 not registered",
-      "prerequisites": "Feasibility/power pilot on calibration data, then prospective registration.",
-      "comparison": "Tuning, data access and compute matched as stated; calibration, development and confirmation streams disjoint.",
+      "stage": "Calibration only (2026-11-11); preserved 2026-12-25; confirmation unrun",
+      "prerequisites": "Calibration is complete. Do not repeat as an unrun proposal or advance the positive candidate on this evidence. Any revised calibration and any fresh confirmation require a separately frozen design.",
+      "comparison": "Pilot matching and deviations from the original candidate are described above and in the frozen local protocol. No confirmation stream was used.",
       "analysis": "Prespecify seed/model/shard as the unit; freeze sample size, minimum effect, margins, exclusions and multiplicity before confirmation. Candidate thresholds below are planning choices, not powered or preregistered claims.",
       "origin": "new_design",
       "resources": "Small CPU/GPU experiment; LM and fresh-monitor studies need a separately agreed compute budget."

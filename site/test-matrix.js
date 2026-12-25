@@ -7,8 +7,9 @@ function safeLink(value) {
   if (/^\/research\/[a-zA-Z0-9_./-]+$/.test(value) && !value.includes('..')) return value;
   try { const u=new URL(value); return u.protocol==='https:'&&!u.username&&!u.password?u.href:''; } catch { return ''; }
 }
+const isStarted = row => ['running','calibrating','calibration_complete','awaiting_budget'].includes(row.run_status) || (row.kind!=='proposal' && row.run_status==='registered');
 function matches(row, view) {
-  return view==='completed'?row.run_status==='completed':view==='met'?row.run_status==='completed'&&row.result==='met':view==='mixed'?row.run_status==='completed'&&row.result==='mixed':view==='started'?row.kind!=='proposal'&&['running','calibrating','calibration_complete','awaiting_budget','registered'].includes(row.run_status):view==='proposed'?row.run_status==='proposed'||row.run_status==='blocked':true;
+  return view==='completed'?row.run_status==='completed':view==='met'?row.run_status==='completed'&&row.result==='met':view==='mixed'?row.run_status==='completed'&&row.result==='mixed':view==='started'?isStarted(row):view==='proposed'?row.run_status==='proposed'||row.run_status==='blocked':true;
 }
 function rowHTML(row) {
   const result=RESULTS[row.result]||['Unknown','null'];
@@ -33,12 +34,12 @@ export function renderIdeaTests(id, matrix, view='all') {
   if (!all.length) return '';
   const completed=all.filter(t=>t.run_status==='completed').length;
   const met=all.filter(t=>t.run_status==='completed'&&t.result==='met').length;
-  const active=all.filter(t=>t.kind!=='proposal'&&['running','calibrating','calibration_complete','awaiting_budget','registered'].includes(t.run_status)).length;
+  const active=all.filter(isStarted).length;
   const mixed=all.filter(t=>t.run_status==='completed'&&t.result==='mixed').length;
   const proposed=all.filter(t=>t.run_status==='proposed').length;
   const selected=all.filter(t=>matches(t,view));
   return `<details class="test-history" id="tests-${esc(id)}" ${view!=='all'&&selected.length?'open':''}>
-    <summary>Tests &amp; follow-ups · ${completed} run · ${met} succeeded under criterion${mixed?` · ${mixed} mixed`:""}${active?` · ${active} started / awaiting inputs`:""} · ${proposed} proposed</summary>
+    <summary>Tests &amp; follow-ups · ${completed} run · ${met} succeeded under criterion${mixed?` · ${mixed} mixed`:""}${active?` · ${active} started / calibration / awaiting inputs`:""} · ${proposed} proposed</summary>
     <p class="fine">Counts describe documented checks in different stages/settings, not independent replications or a success rate. Expand each criterion for its scope.</p>
     ${selected.length?selected.map(rowHTML).join(''):'<p class="fine">No matching test records. This is not evidence of failure or absence of research.</p>'}
   </details>`;
@@ -49,12 +50,12 @@ export function renderMatrixOverview(matrix, ideas, view='all') {
   const research=matrix.tests.filter(t=>!t.idea_ids.every(id=>controls.has(id)));
   const completed=research.filter(t=>t.run_status==='completed').length;
   const met=research.filter(t=>t.run_status==='completed'&&t.result==='met').length;
-  const active=research.filter(t=>t.kind!=='proposal'&&['running','calibrating','calibration_complete','awaiting_budget','registered'].includes(t.run_status)).length;
+  const active=research.filter(isStarted).length;
   const proposed=research.filter(t=>t.run_status==='proposed').length;
   return `<section class="about matrix-overview" id="test-registry"><h2>One idea, several tests</h2>
-    <p>Review: ${esc(matrix.reviewed)}. <b>${completed} documented research checks</b> · <b>${met} met their stated criterion</b> · <b>${proposed} unregistered draft follow-ups</b>${active?` · <b>${active} started / awaiting inputs</b>`:""}. Includes separate programme studies; controls excluded. Gates, benchmarks and diagnostic checks are counted separately, not pooled as independent replications.</p>
-    <p><b>Run completed</b> tells you the work ran. <b>Succeeded under criterion</b> means the specified local rule passed. <b>Criterion not met</b> preserves negative and inconclusive-at-minimum results. Mixed studies show each hypothesis. Unregistered proposals have no result and are not queued or preregistered. Registered designs point to separate study records; running and budget-pending work has no success verdict.</p>
-    <div class="matrix-tools"><label>Show test records <select id="matrix-view" aria-label="Show test records">${[['all','All statuses'],['completed','Run completed'],['met','Succeeded under criterion'],['mixed','Mixed hypothesis results'],['started','In progress / awaiting inputs'],['proposed','Proposed / blocked']].map(([id,label])=>`<option value="${id}" ${id===view?'selected':''}>${label}</option>`).join('')}</select></label>
+    <p>Review: ${esc(matrix.reviewed)}. <b>${completed} documented research checks</b> · <b>${met} met their stated criterion</b> · <b>${proposed} unregistered draft follow-ups</b>${active?` · <b>${active} started / calibration / awaiting inputs</b>`:""}. Includes separate programme studies; controls excluded. Gates, benchmarks and diagnostic checks are counted separately, not pooled as independent replications.</p>
+    <p><b>Run completed</b> tells you the work ran. <b>Succeeded under criterion</b> means the specified local rule passed. <b>Criterion not met</b> preserves negative and inconclusive-at-minimum results. Mixed studies show each hypothesis. Unregistered proposals have no confirmation result and are not queued or preregistered. Calibration-complete rows preserve pilot results and limits without a success verdict. Registered designs point to separate study records; running and budget-pending work has no success verdict.</p>
+    <div class="matrix-tools"><label>Show test records <select id="matrix-view" aria-label="Show test records">${[['all','All statuses'],['completed','Run completed'],['met','Succeeded under criterion'],['mixed','Mixed hypothesis results'],['started','Started / calibration / awaiting inputs'],['proposed','Proposed / blocked']].map(([id,label])=>`<option value="${id}" ${id===view?'selected':''}>${label}</option>`).join('')}</select></label>
     <label>Jump to an idea <select id="matrix-idea" aria-label="Jump to an idea"><option value="">Choose an idea…</option>${ideas.filter(x=>!x.control).map(x=>`<option value="${esc(x.id)}">${esc(x.title)}</option>`).join('')}${matrix.programmes.map(x=>`<option value="${esc(x.id)}">Programme: ${esc(x.title)}</option>`).join('')}</select></label></div>
     <h3>Selected studies and next registrations</h3><ol>${matrix.priority_ids.map(id=>matrix.tests.find(t=>t.id===id)).filter(Boolean).map(t=>{const study=matrix.tests.find(x=>x.id===t.study_id);return `<li><button class="chip" type="button" data-test-focus="${esc(t.idea_ids[0])}">${esc(t.title)}</button> <span class="fine">${study?esc(RUNS[study.run_status])+(study.run_status==='completed'?' · '+esc(RESULTS[study.result]?.[0]||study.result):''):'Proposed; '+(t.origin==='existing_open'?'existing open follow-up':'new draft design')}</span></li>`;}).join('')}</ol>
     <details><summary>Shared design rules and evidence limits</summary><ul>${matrix.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></details>
