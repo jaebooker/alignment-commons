@@ -6,7 +6,7 @@ import {renderIdeaTests,renderMatrixOverview,renderProgrammes} from '../site/tes
 const bytes=await readFile('site/tests.json');
 const catalogue=JSON.parse(bytes);
 const matrix=JSON.parse(await readFile('site/test-matrix.json','utf8'));
-test('every research idea has two distinct unrun designs and historical records stay tied to source',async()=>{
+test('every research idea retains two distinct candidate designs and historical records stay tied to source',async()=>{
  assert.equal(matrix.catalogue_sha256,createHash('sha256').update(bytes).digest('hex'));
  assert.equal(matrix.catalogue_snapshot,'/research/catalogue-v4-2026-11-11/catalogue-snapshot.json');
  assert.deepEqual(await readFile('site'+matrix.catalogue_snapshot),bytes);
@@ -20,7 +20,7 @@ test('every research idea has two distinct unrun designs and historical records 
   const rows=matrix.tests.filter(t=>t.idea_ids.includes(idea.id));
   const draft=rows.filter(t=>t.kind==='proposal');assert.ok(draft.length>=2,idea.id);
   assert.equal(new Set(draft.map(t=>t.title)).size,draft.length);
-  for(const d of draft){assert.ok(['proposed','registered'].includes(d.run_status));assert.equal(d.result,'not_assessed');if(d.run_status==='registered'){const study=matrix.tests.find(t=>t.id===d.study_id);assert.ok(study&&study.kind==='follow_up');assert.ok(d.evidence.some(u=>u.endsWith('/protocol.json')));}assert.ok(d.prerequisites&&d.success_rule&&d.analysis);if(d.run_status==='proposed')assert.ok(!d.evidence.length);}
+  for(const d of draft){assert.ok(['proposed','registered','calibration_complete'].includes(d.run_status));assert.equal(d.result,'not_assessed');if(d.run_status==='registered'){const study=matrix.tests.find(t=>t.id===d.study_id);assert.ok(study&&study.kind==='follow_up');assert.ok(d.evidence.some(u=>u.endsWith('/protocol.json')));}assert.ok(d.prerequisites&&d.success_rule&&d.analysis);if(d.run_status==='proposed')assert.ok(!d.evidence.length);}
   const original=rows.find(t=>t.id==='catalog-'+idea.id);assert.equal(original.source_verdict,idea.verdict);
   if(idea.verdict==='untestable')assert.equal(original.run_status,'blocked');
   else if(!idea.safety){assert.equal(original.stage,'Gate only');assert.ok(original.detail.includes('full benchmark was not run'));}
@@ -38,7 +38,7 @@ test('negative original results, later success and component failures coexist wi
  assert.ok(mona.includes('Succeeded under criterion'));
  const rr=matrix.tests.find(t=>t.id==='vase-blind-spot-8b');assert.equal(rr.result,'not_met');assert.equal(rr.components.find(c=>c.name==='Vase reduction').result,'met');
  const kl=matrix.tests.find(t=>t.id==='kl-exp3-confirm-v1');assert.equal(kl.result,'mixed');assert.equal(kl.components[2].result,'not_met');
- const summary=renderMatrixOverview(matrix,catalogue.ideas);assert.ok(summary.includes('not pooled as independent replications'));assert.ok(summary.includes('90 unregistered draft follow-ups'));
+ const summary=renderMatrixOverview(matrix,catalogue.ideas);assert.ok(summary.includes('not pooled as independent replications'));assert.ok(summary.includes('85 unregistered draft follow-ups'));
  assert.equal(matrix.tests.filter(t=>t.id==='myopia-decoupling-v1').length,1);
 });
 test('filtering proposed and succeeded rows never presents proposals as successful runs',()=>{
@@ -129,4 +129,26 @@ test('matrix v6 records the batch-composition study, registered in a pushed comm
  assert.equal(protocol.registration.frozen_sha256['prereg/2026-11-23_batch_composition.md'],createHash('sha256').update(await readFile(dir+'prereg.md')).digest('hex'));
  assert.deepEqual(Object.keys(protocol.studies),[row.id]);
  const html=renderIdeaTests('batchtopk-sae',matrix);assert.ok(html.includes('Criterion not met'));assert.ok(!html.includes('class="v win"'));
+});
+
+test('November pilots remain calibration-only, visible under started, with complete local evidence',async()=>{
+ const ids=['proposal-batchtopk-sae-lm-1','proposal-binary-sparse-coding-1','proposal-batchtopk-sae-2','proposal-binary-sparse-coding-2','proposal-matryoshka-sae-2'];
+ assert.ok(matrix.version>=7);
+ for(const id of ids){
+  const row=matrix.tests.find(t=>t.id===id);
+  assert.equal(row.kind,'proposal');assert.equal(row.run_status,'calibration_complete');assert.equal(row.result,'not_assessed');
+  assert.ok(row.stage.includes('confirmation unrun'));assert.ok(row.detail.includes('Calibration result:'));
+  assert.equal(row.evidence.length,3);
+  for(const url of row.evidence)await access('site'+url);
+  const html=renderIdeaTests(row.idea_ids[0],{tests:[row]},'started');
+  assert.ok(html.includes('Calibration complete — confirmation not authorized'));
+  assert.ok(html.includes('1 started / calibration / awaiting inputs'));
+  assert.ok(!html.includes('class="v win"'));assert.ok(!html.includes('data-run-status="completed"'));
+  assert.ok(!renderIdeaTests(row.idea_ids[0],{tests:[row]},'met').includes('data-run-status="calibration_complete"'));
+ }
+ const details=ids.map(id=>matrix.tests.find(t=>t.id===id).detail).join(' ');
+ for(const value of ['-0.1280','+0.0381','-0.0799','-0.0624','15.5%'])assert.ok(details.includes(value));
+ const dir='site/research/november-calibration-2026-11-11/';
+ const sums=JSON.parse(await readFile(dir+'SHA256SUMS.json','utf8'));
+ for(const [file,hash] of Object.entries(sums))assert.equal(createHash('sha256').update(await readFile(dir+file)).digest('hex'),hash);
 });
