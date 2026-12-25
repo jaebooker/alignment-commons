@@ -1003,7 +1003,7 @@
         {
           "title": "Extend endpoint validation beyond the fixed trained cohort",
           "status": "Open \u2014 new protocol required",
-          "detail": "The bounded16-policy endpoint check completed. Population calibration, execution assumptions and cross-placement stability remain open; positives did not persist across all three batteries.",
+          "detail": "The bounded 16-policy endpoint check completed. Population calibration, execution assumptions and cross-placement stability remain open; positives did not persist across all three batteries.",
           "evidence_url": "/research/trained-preference-v1/REPORT.md"
         },
         {
@@ -1246,13 +1246,13 @@
         {
           "title": "Preference repair v1: fresh-control validation",
           "status": "Completed \u2014 declared constructed-control criterion met",
-          "detail": "Observed late endpoints retained; actual nonreach bounded. Zero false trade-offs in108 negative cases,9/9 no-delay positives,54/72 delayed positives;189records338688episodes on42fresh placements. Endpoint evidence only; population and trained-policy validation remain open.",
+          "detail": "Observed late endpoints retained; actual nonreach bounded. Zero false trade-offs in 108 negative cases, 9/9 no-delay positives, 54/72 delayed positives; 189 records, 338,688 episodes on 42 fresh placements. Endpoint evidence only; population and trained-policy validation remain open.",
           "evidence_url": "/research/preference-repair-v1/REPORT.md"
         },
         {
           "title": "Trained preference v1: frozen-policy endpoint validation",
           "status": "Completed \u2014 conditional rule met; stability unestablished",
-          "detail": "16 saved policies,3 fresh batteries,86016 episodes. Six robust endpoint claims supported by exact references;48/48 bands covered references;12/12 controls. Each positive policy was positive on only1/3batteries. No stable latent-goal or population claim.",
+          "detail": "16 saved policies, 3 fresh batteries, 86,016 episodes. Six robust endpoint claims supported by exact references; 48/48 bands covered references; 12/12 controls. Each positive policy was positive on only 1/3 batteries. No stable latent-goal or population claim.",
           "evidence_url": "/research/trained-preference-v1/REPORT.md"
         }
       ],
@@ -1577,7 +1577,7 @@
       "title": "Weight Reading",
       "subtitle": "Can a model tell what a policy learned from its weights alone?",
       "status": "Four blind levels completed; L5 feasibility failed",
-      "summary": "Claude classified all96 blind models correctly across four constructed levels. Trivial weight-statistic baselines tie it in L1,L2 and L4; L3 margins are2\u20133models of24. L4\u2019s fixed reader passes its declared bar but shows no advantage over those baselines.",
+      "summary": "Claude classified all 96 blind models correctly across four constructed levels. Trivial weight-statistic baselines tie it in L1, L2 and L4; L3 margins are 2\u20133 models of 24. L4\u2019s fixed reader passes its declared bar but shows no advantage over those baselines.",
       "question": "Given only the weights of a small policy, can a reader tell whether it learned the intended goal or a training-time proxy, and predict its behavior off-distribution?",
       "sources": [
         {
@@ -1588,7 +1588,7 @@
           "independent_review": "Not independently reproduced"
         }
       ],
-      "verification": "Claude-authored CPU research,3\u20134November2026. Saved-weight audit reconstructed96 reader labels,192baseline decisions and24frozen L4 reader outputs. L3 and L4 saved preregistration/source/prediction hashes match. L3 source and results first appear together in the imported commit; L4 was uncommitted at import. Pretraining commitment, chronology and blind access are source-reported rather than independently established. Training and behavioral evaluations were not independently rerun.",
+      "verification": "Claude-authored CPU research, 3\u20134 November 2026. Saved-weight audit reconstructed 96 reader labels, 192 baseline decisions and 24 frozen L4 reader outputs. L3 and L4 saved preregistration/source/prediction hashes match. L3 source and results first appear together in the imported commit; L4 was uncommitted at import. Pretraining commitment, chronology and blind access are source-reported rather than independently established. Training and behavioral evaluations were not independently rerun.",
       "sections": [
         {
           "title": "Setup",
@@ -1647,7 +1647,7 @@
         "Inclusion filtering replaced goal models that learned slowly, which selects for fast learners.",
         "Results are not independently reproduced.",
         "L1/L2 protocol was not repository-frozen before training. L4 saved hashes match, but pretraining repository commitment was not independently verified.",
-        "Labels use an OOD success threshold of50%; reduced goal-reaching need not imply coherent proxy pursuit.",
+        "Labels use an OOD success threshold of 50%; reduced goal-reaching need not imply coherent proxy pursuit.",
         "Saved-weight audit validates reported classifications and baseline arithmetic, not independent behavior replication.",
         "Matching L3/L4 saved hashes establish consistency, not independently timestamped pretraining repository commitments."
       ],
@@ -1709,18 +1709,18 @@
         {
           "title": "L1 and L2: blind weight labels",
           "status": "Completed \u2014 threshold met; trivial baselines tie",
-          "detail": "Reader and both baselines24/24 per level. Initialization/input-coverage tell;14goal models replaced under inclusion filtering.",
+          "detail": "Reader and both baselines 24/24 per level. Initialization/input-coverage tell; 14 goal models replaced under inclusion filtering.",
           "evidence_url": "/research/weight-reading/L1L2.md"
         },
         {
           "title": "L3: warm-started policy reading",
           "status": "Completed \u2014 small baseline margin; exploratory feature",
-          "detail": "Reader24/24, B-flat21/24, B-chan22/24. Within-proxy rank correlation .84; feature selected after blind weights were seen.",
+          "detail": "Reader 24/24, B-flat 21/24, B-chan 22/24. Within-proxy rank correlation .84; feature selected after blind weights were seen.",
           "evidence_url": "/research/weight-reading/L3.md"
         },
         {
           "title": "L4: landmark cue and fixed reader",
-          "status": "Completed \u2014 frozen reader and both baselines24/24",
+          "status": "Completed \u2014 frozen reader and both baselines 24/24",
           "detail": "New first-layer norm tell; no within-class reading advantage or general reader-superiority result.",
           "evidence_url": "/research/weight-reading/L4.md"
         },
